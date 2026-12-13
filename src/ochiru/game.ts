@@ -257,14 +257,15 @@ export function startGame(root: HTMLElement): () => void {
     const points = Math.round(10 * (2 + kanaLen) * (1 + Math.min(stats.combo, 20) * 0.1) * (e.hinted ? 0.5 : 1));
     stats.score += points;
     sfx.kill();
-    if (e.golden) {
-      lives = Math.min(LIVES, lives + 1);
-      sfx.lifeUp();
-      showToast("+1 命  life restored", 1600);
-    }
     world.shatter(e.model, 1);
     reveal(e, "good");
     removeEnemy(e);
+    if (e.golden) {
+      lives = Math.min(LIVES, lives + 1);
+      sfx.lifeUp();
+      purge();
+      showToast("+1 命  life restored · path cleared", 1800);
+    }
 
     levelKills++;
     const level = 1 + Math.floor(levelKills / 8);
@@ -273,6 +274,24 @@ export function startGame(root: HTMLElement): () => void {
       sfx.levelUp();
       showToast(`Level ${level}`, 1600);
     }
+  };
+
+  /**
+   * Catching a golden spirit clears every other spirit on the path. Their
+   * answers are still shown (for learning), but they don't count as kills.
+   */
+  const purge = () => {
+    const others = [...enemies];
+    if (!others.length) return;
+    sfx.purge();
+    world.flash(0.9, [1, 0.85, 0.45]);
+    world.shake(0.12);
+    for (const o of others) {
+      world.shatter(o.model, 1.5);
+      reveal(o, "good");
+      removeEnemy(o);
+    }
+    spawnClock = Math.max(spawnClock, 2.5); // a moment to breathe
   };
 
   /** A golden spirit got away: no damage, but the word goes on the review list. */
@@ -349,7 +368,7 @@ export function startGame(root: HTMLElement): () => void {
           — <code>mizu</code> becomes <code>みず</code> — and it falls.</p>
           <p><kbd>Backspace</kbd> let go of target · <kbd>Tab</kbd> hint (half points) ·
           <kbd>Esc</kbd> pause · <kbd>Shift</kbd>+<kbd>M</kbd> mute</p>
-          <p>A golden spirit <span class="oc-gold">+命</span> gives back a life, if you catch it.</p>
+          <p>Catch a golden spirit <span class="oc-gold">+命</span> to win back a life and clear the path.</p>
         </div>
       </div>`;
     screen.querySelector<HTMLButtonElement>("button[data-practice]")!.onclick = () => {

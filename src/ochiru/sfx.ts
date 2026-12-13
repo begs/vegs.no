@@ -91,6 +91,13 @@ export class Sfx {
     [784, 988, 1175, 1568].forEach((f, i) => this.tone("triangle", f, f, 0.22, 0.14, i * 0.07));
   }
 
+  /** The golden spirit's blast: a deep boom with a bright shimmer. */
+  purge() {
+    this.burst(8000, 1.2, 0.6);
+    this.tone("sine", 220, 40, 1.0, 0.5);
+    [1047, 1319, 1568, 2093].forEach((f, i) => this.tone("triangle", f, f * 0.5, 0.6, 0.08, 0.05 + i * 0.05));
+  }
+
   dispose() {
     void this.ctx?.close();
     this.ctx = null;
