@@ -255,6 +255,7 @@ const POST_VERT = /* glsl */ `
 const POST_FRAG = /* glsl */ `
   uniform sampler2D tDiffuse;
   uniform float flash;
+  uniform vec3 flashColor;
   varying vec2 vUv;
   float b2(vec2 p) { return mod(2.0 * p.x + 3.0 * p.y, 4.0); }
   float bayer4(vec2 p) {
@@ -266,7 +267,7 @@ const POST_FRAG = /* glsl */ `
     c = pow(max(c, 0.0), vec3(1.0 / 2.2));          // linear -> display
     vec2 d = vUv - 0.5;
     c *= 1.0 - dot(d, d) * 0.9;                      // soft vignette
-    c = mix(c, vec3(0.85, 0.08, 0.1), flash * (0.25 + dot(d, d) * 1.6));
+    c = mix(c, flashColor, flash * (0.25 + dot(d, d) * 1.6));
     float t = (bayer4(gl_FragCoord.xy) + 0.5) / 16.0 - 0.5;
     c = floor(c * 31.0 + t + 0.5) / 31.0;            // 5 bits per channel
     gl_FragColor = vec4(c, 1.0);
@@ -311,7 +312,7 @@ export class World {
     this.target.texture.minFilter = THREE.NearestFilter;
     this.target.texture.magFilter = THREE.NearestFilter;
     this.post = new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: { value: this.target.texture }, flash: { value: 0 } },
+      uniforms: { tDiffuse: { value: this.target.texture }, flash: { value: 0 }, flashColor: { value: new THREE.Color(0.85, 0.08, 0.1) } },
       vertexShader: POST_VERT,
       fragmentShader: POST_FRAG,
       depthTest: false,
@@ -461,7 +462,9 @@ export class World {
     this.shakeAmount = Math.max(this.shakeAmount, amount);
   }
 
-  flash(amount: number) {
+  /** Tint the screen: red for damage by default, or any colour (r, g, b in 0..1). */
+  flash(amount: number, color: [number, number, number] = [0.85, 0.08, 0.1]) {
+    (this.post.uniforms.flashColor.value as THREE.Color).setRGB(...color);
     this.flashAmount = Math.max(this.flashAmount, amount);
   }
 
