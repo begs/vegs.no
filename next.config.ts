@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return {
+      // Serve the game at the root of its own subdomain.
+      beforeFiles: [
+        {
+          source: "/",
+          has: [{ type: "host", value: "ochiru.vegs.no" }],
+          destination: "/ochiru",
+        },
+      ],
+    };
+  },
   async redirects() {
     return [
       {
