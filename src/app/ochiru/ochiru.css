@@ -1,0 +1,490 @@
+.oc-root {
+  --oc-ink: #fff6e0;
+  --oc-gold: #ffd36b;
+  --oc-red: #ff5a4a;
+  --oc-dim: rgba(255, 246, 224, 0.55);
+  --oc-panel: rgba(18, 12, 34, 0.82);
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #1a1430;
+  color: var(--oc-ink);
+  font-family: var(--oc-font), "Hiragino Sans", "Noto Sans JP", sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: none;
+}
+
+/* The 3D view renders at ~240 lines and is upscaled softly, like an N64 on a CRT. */
+.oc-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+}
+
+.oc-labels,
+.oc-hud,
+.oc-screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.oc-root kbd,
+.oc-root code {
+  font-family: inherit;
+  padding: 0 0.35em;
+  border: 1px solid rgba(255, 246, 224, 0.35);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Enemy labels -------------------------------------------------------------- */
+
+.oc-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 10px 5px;
+  border: 2px solid rgba(255, 246, 224, 0.25);
+  border-radius: 4px;
+  background: rgba(14, 8, 28, 0.78);
+  text-shadow: 2px 2px 0 #000;
+  white-space: nowrap;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.oc-label.oc-target {
+  border-color: var(--oc-gold);
+  box-shadow: 0 0 0 2px #000, 0 0 14px rgba(255, 211, 107, 0.5);
+}
+
+.oc-label.oc-golden {
+  border-color: #ffd36b;
+  background: rgba(60, 40, 6, 0.85);
+  box-shadow: 0 0 16px rgba(255, 211, 107, 0.55);
+}
+
+.oc-label.oc-golden::before {
+  content: "+命";
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #ffd36b;
+  color: #3a2406;
+  font-size: 13px;
+  text-shadow: none;
+}
+
+.oc-prompt {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.oc-prompt-picture {
+  font-size: 34px;
+  text-shadow: none;
+}
+
+.oc-prompt-kanji {
+  font-size: 30px;
+}
+
+.oc-kana {
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  min-height: 1.2em;
+}
+
+.oc-done {
+  color: var(--oc-gold);
+}
+
+.oc-rest {
+  color: var(--oc-dim);
+}
+
+.oc-rest.oc-hint {
+  color: #9fd6ff;
+}
+
+/* Answer shown when an enemy falls or reaches you */
+.oc-reveal {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(14, 8, 28, 0.85);
+  font-size: 22px;
+  text-shadow: 2px 2px 0 #000;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  animation: oc-rise 1.8s ease-out forwards;
+}
+
+.oc-reveal b {
+  font-weight: normal;
+  font-size: 28px;
+}
+
+.oc-reveal span {
+  color: var(--oc-gold);
+}
+
+.oc-reveal em {
+  font-style: normal;
+  font-size: 16px;
+  color: var(--oc-dim);
+}
+
+.oc-reveal-bad {
+  border: 2px solid var(--oc-red);
+  animation-duration: 2.6s;
+}
+
+.oc-reveal-bad span {
+  color: var(--oc-red);
+}
+
+@keyframes oc-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(0.8);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -190%);
+  }
+}
+
+/* HUD ------------------------------------------------------------------------ */
+
+.oc-hud > div {
+  position: absolute;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.oc-score {
+  top: 18px;
+  left: 24px;
+  font-size: 30px;
+  letter-spacing: 0.08em;
+  color: var(--oc-gold);
+}
+
+.oc-combo {
+  top: 56px;
+  left: 26px;
+  font-size: 18px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.oc-combo.oc-show {
+  opacity: 1;
+}
+
+.oc-lives {
+  top: 18px;
+  right: 24px;
+  font-size: 26px;
+  letter-spacing: 0.1em;
+  color: var(--oc-red);
+}
+
+.oc-level {
+  right: 24px;
+  bottom: 18px;
+  font-size: 15px;
+  color: var(--oc-dim);
+}
+
+.oc-input {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  text-shadow: 3px 3px 0 #000;
+  pointer-events: none;
+}
+
+.oc-input span {
+  font-size: 40px;
+  color: var(--oc-gold);
+}
+
+.oc-input small {
+  font-size: 15px;
+  color: var(--oc-dim);
+}
+
+.oc-input.oc-shake {
+  animation: oc-shake 0.2s;
+}
+
+@keyframes oc-shake {
+  25% {
+    transform: translateX(calc(-50% - 6px));
+  }
+  75% {
+    transform: translateX(calc(-50% + 6px));
+  }
+}
+
+.oc-toast {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  max-width: 80vw;
+  padding: 8px 18px;
+  border: 2px solid var(--oc-gold);
+  border-radius: 4px;
+  background: var(--oc-panel);
+  font-size: 20px;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+  pointer-events: none;
+}
+
+.oc-toast.oc-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Screens -------------------------------------------------------------------- */
+
+.oc-screen {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.oc-screen.oc-show {
+  display: flex;
+  pointer-events: auto;
+}
+
+.oc-screen.oc-dim {
+  background: rgba(10, 6, 20, 0.6);
+}
+
+.oc-title h1,
+.oc-panel h2 {
+  margin: 0;
+  font-weight: normal;
+  font-size: clamp(64px, 14vw, 150px);
+  line-height: 1;
+  color: var(--oc-ink);
+  text-shadow:
+    4px 4px 0 #b8262a,
+    8px 8px 0 #000;
+}
+
+.oc-panel h2 {
+  font-size: clamp(48px, 9vw, 96px);
+}
+
+.oc-sub {
+  margin: 10px 0 28px;
+  font-size: 20px;
+  letter-spacing: 0.4em;
+  color: var(--oc-gold);
+}
+
+.oc-modes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.oc-modes button {
+  display: grid;
+  gap: 2px;
+  min-width: 132px;
+  padding: 10px 14px 12px;
+  border: 2px solid rgba(255, 246, 224, 0.25);
+  border-radius: 4px;
+  background: var(--oc-panel);
+  color: var(--oc-ink);
+  font: inherit;
+  font-size: 18px;
+  text-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+}
+
+.oc-modes button.oc-on {
+  border-color: var(--oc-gold);
+  box-shadow: 0 0 0 2px #000, 0 0 18px rgba(255, 211, 107, 0.45);
+}
+
+.oc-modes .oc-key {
+  justify-self: start;
+  font-size: 13px;
+  color: var(--oc-dim);
+}
+
+.oc-modes .oc-jp {
+  font-size: 28px;
+}
+
+.oc-modes small {
+  font-size: 13px;
+  color: var(--oc-dim);
+}
+
+.oc-practice {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 2px solid rgba(255, 246, 224, 0.25);
+  border-radius: 4px;
+  background: var(--oc-panel);
+  color: var(--oc-ink);
+  font: inherit;
+  font-size: 18px;
+  text-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+}
+
+.oc-practice .oc-key {
+  font-size: 13px;
+  color: var(--oc-dim);
+}
+
+.oc-practice b {
+  font-weight: normal;
+  color: var(--oc-dim);
+}
+
+.oc-practice.oc-on {
+  border-color: #9fd6ff;
+  box-shadow: 0 0 0 2px #000, 0 0 18px rgba(159, 214, 255, 0.4);
+}
+
+.oc-practice.oc-on b {
+  color: #9fd6ff;
+}
+
+.oc-start {
+  margin: 30px 0 22px;
+  font-size: 24px;
+  animation: oc-blink 1.2s steps(2) infinite;
+}
+
+@keyframes oc-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.oc-help {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 10px 18px;
+  border-radius: 4px;
+  background: rgba(14, 8, 28, 0.75);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--oc-dim);
+}
+
+.oc-panel {
+  max-width: 640px;
+  max-height: 90vh;
+  overflow: auto;
+  padding: 28px 36px;
+  border: 2px solid rgba(255, 246, 224, 0.2);
+  border-radius: 6px;
+  background: var(--oc-panel);
+  font-size: 18px;
+}
+
+.oc-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.oc-stats dt {
+  font-size: 13px;
+  color: var(--oc-dim);
+}
+
+.oc-stats dd {
+  margin: 0;
+  font-size: 26px;
+  color: var(--oc-gold);
+}
+
+.oc-panel h3 {
+  margin: 8px 0;
+  font-weight: normal;
+  font-size: 16px;
+  color: var(--oc-dim);
+}
+
+.oc-review {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.oc-review li {
+  display: grid;
+  grid-template-columns: 5em 8em 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.oc-review b {
+  font-weight: normal;
+  font-size: 24px;
+}
+
+.oc-review span {
+  color: var(--oc-gold);
+}
+
+.oc-review em {
+  font-style: normal;
+  color: var(--oc-dim);
+}
+
+.oc-gold {
+  color: var(--oc-gold);
+}
